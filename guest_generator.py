@@ -1762,6 +1762,26 @@ class AccountGenerator:
                 except Exception as exc:
                     errs.append(str(exc)[:120])
 
+            # On a 429 mid-batch, wait out the cooldown and continue so a squad completes
+            for _wait_round in range(3):
+                if len(results) >= target_count or not rate_limited_flag[0]:
+                    break
+                rem_cd, _m = get_cooldown_info()
+                wait_s = min(70, max(5, int(rem_cd) + 2))
+                _emit(f"[RATE-LIMIT] Waiting {wait_s}s, then continuing ({len(results)}/{target_count} done)...")
+                time.sleep(wait_s)
+                rate_limited_flag[0] = False
+                cls.last_rate_limited = False
+                while len(results) < target_count and not rate_limited_flag[0]:
+                    try:
+                        acc = _worker(len(results) + 1)
+                    except Exception:
+                        break
+                    if acc:
+                        results.append(acc)
+                    else:
+                        break
+
             # Non-429 top-up pass even on direct IP so transient login errors don't leave a 3-bot squad
             missing = target_count - len(results)
             if missing > 0 and not rate_limited_flag[0] and not cls.last_rate_limited:
