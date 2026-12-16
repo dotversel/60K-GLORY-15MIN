@@ -88,8 +88,8 @@ class Config:
 
     CLIENT_SECRET = "2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3"
     APP_ID = 100067
-    RELEASE_VER = "OB55"
-    GAME_VERSION = "1.134.21"
+    RELEASE_VER = "OB56"
+    GAME_VERSION = "1.135.3"
     GAME_VERSION_CODE = "2019121229"
     GA_SV = str(int(time.time()))
     UNITY_VERSION = "2018.4.12f1"
@@ -599,7 +599,7 @@ def fetch_version_config(region: str = "BD", session: Optional[requests.Session]
             if cached and (now - cached[0]) < _VERSION_CACHE_TTL:
                 return cached[1]
 
-        app_version = "1.134.1"
+        app_version = "1.135.1"
         s = session or _build_session()
         own_session = session is None
         try:
@@ -607,7 +607,7 @@ def fetch_version_config(region: str = "BD", session: Optional[requests.Session]
                 ps = s.get(
                     "https://play.google.com/store/apps/details?id=com.dts.freefireth&hl=en&gl=US",
                     headers={"User-Agent": "Mozilla/5.0"},
-                    timeout=(2.0, 2.5),
+                    timeout=(4.0, 6.0),
                     verify=False,
                 )
                 if ps.status_code == 200:
@@ -629,7 +629,7 @@ def fetch_version_config(region: str = "BD", session: Optional[requests.Session]
             fetched_ok = False
             for _ in range(2):
                 try:
-                    r = s.get(url, timeout=(3.5, 5.0), verify=False)
+                    r = s.get(url, timeout=(6.0, 10.0), verify=False)
                     if r.status_code == 200:
                         j = r.json()
                         server_url = j.get("server_url") or "https://loginbp.ppmainecoonghj.com/"
