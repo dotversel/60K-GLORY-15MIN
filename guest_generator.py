@@ -70,9 +70,9 @@ except (TypeError, ValueError):
 
 REGISTER_DELAY_SEC = 0.0
 
-# MajorRegister rejects the newest release header (HTTP 500 on OB56) because the bundled
-# client fingerprint (FIELD_22 etc.) is for OB55. Keep the tested OB55 values unless
-# PIN_CLIENT_VERSION=0 is set once the fingerprint has been updated.
+# The version server still advertises OB56, but MajorRegister answers HTTP 500 for OB56 and
+# accepts OB57 with client 1.135.3 (tested end to end). Keep the tested values unless
+# PIN_CLIENT_VERSION=0 is set to follow whatever the version server reports.
 PIN_CLIENT_VERSION = str(os.environ.get("PIN_CLIENT_VERSION", "1")).strip().lower() not in ("0", "false", "no")
 
 _RAW_PROXY_ENV = str(
@@ -93,8 +93,8 @@ class Config:
 
     CLIENT_SECRET = "2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3"
     APP_ID = 100067
-    RELEASE_VER = "OB55"
-    GAME_VERSION = "1.134.21"
+    RELEASE_VER = "OB57"
+    GAME_VERSION = "1.135.3"
     GAME_VERSION_CODE = "2019121229"
     GA_SV = str(int(time.time()))
     UNITY_VERSION = "2018.4.12f1"
