@@ -70,6 +70,11 @@ except (TypeError, ValueError):
 
 REGISTER_DELAY_SEC = 0.0
 
+# MajorRegister rejects the newest release header (HTTP 500 on OB56) because the bundled
+# client fingerprint (FIELD_22 etc.) is for OB55. Keep the tested OB55 values unless
+# PIN_CLIENT_VERSION=0 is set once the fingerprint has been updated.
+PIN_CLIENT_VERSION = str(os.environ.get("PIN_CLIENT_VERSION", "1")).strip().lower() not in ("0", "false", "no")
+
 _RAW_PROXY_ENV = str(
     os.environ.get("PROXY_URLS")
     or os.environ.get("PROXY_URL")
@@ -88,8 +93,8 @@ class Config:
 
     CLIENT_SECRET = "2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3"
     APP_ID = 100067
-    RELEASE_VER = "OB56"
-    GAME_VERSION = "1.135.3"
+    RELEASE_VER = "OB55"
+    GAME_VERSION = "1.134.21"
     GAME_VERSION_CODE = "2019121229"
     GA_SV = str(int(time.time()))
     UNITY_VERSION = "2018.4.12f1"
@@ -643,8 +648,10 @@ def fetch_version_config(region: str = "BD", session: Optional[requests.Session]
                             gop_1 = "https://" + str(gop_1)
                         if j.get("vercfg_sign"):
                             _VERCFG_SIGN_CACHE[reg] = str(j["vercfg_sign"])
-                        Config.RELEASE_VER = str(latest_release)
-                        Config.GAME_VERSION = str(remote_version)
+                        if not PIN_CLIENT_VERSION:
+                            Config.RELEASE_VER = str(latest_release)
+                            Config.GAME_VERSION = str(remote_version)
+                        latest_release, remote_version = Config.RELEASE_VER, Config.GAME_VERSION
                         res = (str(latest_release), str(remote_version), str(server_url), str(gop_1), app_version)
                         fetched_ok = True
                         break
