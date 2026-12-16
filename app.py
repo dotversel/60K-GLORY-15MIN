@@ -1418,7 +1418,7 @@ def _REI_br_prefix(region="BD") -> str:
 
 def REI_create_team(key: bytes, iv: bytes, game_version: Optional[str] = None, region="BD") -> bytes:
     reg = str(region or "BD").upper()
-    gv = str(game_version or GenConfig.GAME_VERSION or "1.135.3")
+    gv = str(game_version or GenConfig.GAME_VERSION or "1.134.21")
     fields = {
         1: 1,
         2: {
@@ -1446,7 +1446,7 @@ def REI_create_team(key: bytes, iv: bytes, game_version: Optional[str] = None, r
 
 def REI_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region="BD", game_version: Optional[str] = None) -> bytes:
     reg = str(region or "BD").upper()
-    gv = str(game_version or GenConfig.GAME_VERSION or "1.135.3")
+    gv = str(game_version or GenConfig.GAME_VERSION or "1.134.21")
     fields = {
         1: 4,
         2: {
@@ -1691,7 +1691,7 @@ async def build_match_startup_packets(token: str, udp_key: str, match_code: Any,
                                       block_val: Any, server_ip="", region="BD",
                                       client_version: Optional[str] = None, access_token="") -> Tuple[str, str]:
     token = token.strip()
-    cv = str(client_version or GenConfig.GAME_VERSION or "1.135.3")
+    cv = str(client_version or GenConfig.GAME_VERSION or "1.134.21")
     key_bytes = bytes.fromhex(udp_key)
     code_digits = [int(ch) for ch in str(match_code).strip() if ch.isdigit()] or [3, 0, 1, 4, 2]
     thunder_jwt = token[:660] if len(token) > 660 else token
@@ -2216,7 +2216,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
     uid_str = str(account_data["uid"])
     account_id = str(account_data.get("account_id") or uid_str)
     region = (region_override or account_data.get("region") or "BD").upper()
-    client_ver = str(account_data.get("client_version") or GenConfig.GAME_VERSION or "1.135.3")
+    client_ver = str(account_data.get("client_version") or GenConfig.GAME_VERSION or "1.134.21")
 
     bot_state.register_account(
         uid=uid_str,
